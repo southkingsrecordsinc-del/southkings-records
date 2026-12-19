@@ -5,6 +5,10 @@
       "spotify": "https://open.spotify.com/artist/0gy9NDFCNd6KyFwRPCSm3c",
       "appleMusic": "https://music.apple.com/us/artist/404-sanity/1872275075",
       "links": "https://linktr.ee/southkingsrecordsinc"
+    },
+    "RonJon": {
+      "page": "ronjon.html",
+      "catalogMessage": "RonJon’s original catalog has been released on streaming platforms. New music and links to the original releases will be announced here."
     }
   },
   "releases": [

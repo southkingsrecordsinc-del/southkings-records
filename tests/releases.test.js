@@ -59,3 +59,51 @@ test('the mobile menu updates open/closed state and accessibility labels', () =>
   handlers.click(); documentHandlers.keydown({key:'Escape'});
   assert.equal(opened,false); assert.equal(focused,true); assert.equal(attributes['aria-label'],'Open menu');
 });
+
+test('RonJon is publicly listed with a real page and portrait, not a hidden placeholder', () => {
+  const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const ronjon=fs.readFileSync(path.join(root,data.artists.RonJon.page),'utf8');
+  assert.match(home, /class="artist-card ronjon-card"/);
+  assert.match(home, /href="ronjon\.html"/);
+  assert.match(ronjon, /data-artist="RonJon"/);
+  assert.match(ronjon, /id="resurrection"/);
+  assert.ok(fs.existsSync(path.join(root,'assets/ronjon-profile.webp')));
+  assert.equal(data.releases.filter(r=>r.artist==='RonJon').length,0);
+});
+test('artist catalogues render only their own releases, and future RonJon tracks become public on the homepage', async () => {
+  const fake={...data,releases:[...data.releases,
+    {id:'test-rj-old',artist:'RonJon',title:'Test old',type:'Single',releaseDate:'2026-12-01',cover:'assets/ronjon-profile.webp'},
+    {id:'test-rj-new',artist:'RonJon',title:'Test new',type:'Single',releaseDate:'2027-01-01',cover:'assets/ronjon-profile.webp'}]};
+  const node=(tag='div')=>{
+    const section={hidden: false,hasAttribute: key=>key==='data-hide-empty'};
+    return {tag,children:[],dataset:{},append(...children){this.children.push(...children)},replaceChildren(...children){this.children=children},closest:()=>section,
+      get childElementCount(){return this.children.length}};
+  };
+  const testPage=async(name,fixture,fail=false)=>{
+    const ids=['#featured-release','#released-release-cards','#upcoming-release-cards','#release-grid'];
+    const targets=Object.fromEntries(ids.map(id=>[id,node()]));
+    const document={body:{dataset:{artist:name}},querySelector:s=>targets[s]||null,querySelectorAll:s=>s==='[data-release-target]'?Object.values(targets):[],createElement:node,addEventListener(){}};
+    class FixedDate extends Date{constructor(...args){super(...(args.length?args:['2026-12-19T16:00:00Z']))}}
+    const context=vm.createContext({document,window:{location:{hash:''}},console:{error(){}},Intl,Date:FixedDate,fetch:async()=>({ok:!fail,json:async()=>fixture})});
+    vm.runInContext(source,context);
+    await new Promise(resolve=>setImmediate(resolve));
+    return targets;
+  };
+  const titles=n=>n.children.filter(c=>c.tag==='article').map(c=>c.children.find(x=>x.tag==='h3').textContent);
+  const rj=await testPage('RonJon',fake);
+  assert.deepEqual(titles(rj['#released-release-cards']),['Test old']);
+  assert.deepEqual(titles(rj['#upcoming-release-cards']),['Test new']);
+  assert.equal(rj['#released-release-cards'].closest().hidden,false);
+  assert.equal(rj['#upcoming-release-cards'].closest().hidden,false);
+  const empty=await testPage('RonJon',data);
+  assert.equal(empty['#released-release-cards'].closest().hidden,true);
+  assert.equal(empty['#upcoming-release-cards'].closest().hidden,true);
+  assert.match(empty['#featured-release'].children[0].textContent,/original catalog/);
+  const metal=await testPage('404//SANITY',fake);
+  assert.equal(titles(metal['#released-release-cards']).length,8);
+  const home=await testPage(undefined,fake);
+  assert.equal(home['#release-grid'].children[0].dataset.releaseId,'test-rj-old');
+  assert.equal(home['#upcoming-release-cards'].children[0].dataset.releaseId,'test-rj-new');
+  const error=await testPage('RonJon',data,true);
+  assert.equal(error['#featured-release'].children.length,1);
+});

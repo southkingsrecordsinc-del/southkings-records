@@ -100,7 +100,9 @@ function streamingLinks(artist) {
 function renderFeatured(container, release, artist) {
   if (!container) return;
   if (!release) {
-    container.replaceChildren(el('p', 'release-message', 'Music release details coming soon.'), streamingLinks(artist));
+    const actions = streamingLinks(artist);
+    container.replaceChildren(el('p', 'release-message', artist?.catalogMessage || 'Music release details coming soon.'));
+    if (actions.childElementCount) container.append(actions);
     return;
   }
   const artwork = el('div', 'featured-art');
@@ -109,7 +111,8 @@ function renderFeatured(container, release, artist) {
   body.append(el('p', 'release-status', 'Latest release' + (release.releaseDate ? ' · ' + dateLabel(release.releaseDate) : '')));
   body.append(el('h3', null, release.title));
   if (release.description) body.append(el('p', null, release.description));
-  body.append(streamingLinks(artist));
+  const actions = streamingLinks(artist);
+  if (actions.childElementCount) body.append(actions);
   container.replaceChildren(artwork, body);
 }
 
@@ -162,13 +165,17 @@ async function loadReleaseData() {
     const releasedGrid = document.querySelector('#released-release-cards');
     if (releasedGrid) {
       releasedGrid.replaceChildren(...released.map(r => releaseTile(r, latest, artists[r.artist], false)));
-      if (!released.length) releasedGrid.append(el('p', 'release-message', 'Stay tuned for new music.'));
+      if (!released.length) {
+        if (releasedGrid.closest('section')?.hasAttribute('data-hide-empty')) releasedGrid.closest('section').hidden = true;
+        else releasedGrid.append(el('p', 'release-message', 'Stay tuned for new music.'));
+      } else if (releasedGrid.closest('section')) releasedGrid.closest('section').hidden = false;
     }
     const upcomingGrid = document.querySelector('#upcoming-release-cards');
     if (upcomingGrid) {
       upcomingGrid.replaceChildren(...upcoming.map(r => releaseTile(r, latest, artists[r.artist], true)));
-      if (!upcoming.length) upcomingGrid.append(el('p', 'release-message', 'No upcoming releases announced. Follow 404//SANITY for updates.'));
-      if (!upcoming.length && !artistName) upcomingGrid.closest('section').hidden = true;
+      if (!upcoming.length) upcomingGrid.append(el('p', 'release-message', 'No upcoming releases announced.' + (artistName === '404//SANITY' ? ' Follow 404//SANITY for updates.' : '')));
+      if (!upcoming.length && (!artistName || upcomingGrid.closest('section')?.hasAttribute('data-hide-empty'))) upcomingGrid.closest('section').hidden = true;
+      else if (upcoming.length) upcomingGrid.closest('section').hidden = false;
     }
     renderFeatured(document.querySelector('#featured-release'), latest, artists[artistName]);
     renderNews(document.querySelector('#news-grid'), latest, upcoming, artists);
@@ -178,8 +185,10 @@ async function loadReleaseData() {
   } catch (error) {
     console.error('SouthKings release data error:', error);
     targets.forEach(target => {
-      target.replaceChildren(el('p', 'release-message', 'Release information is temporarily unavailable.'),
-        link('Find 404//SANITY on streaming services', 'https://linktr.ee/southkingsrecordsinc', 'text-link'));
+      target.replaceChildren(el('p', 'release-message', 'Release information is temporarily unavailable.'));
+      if (!document.body.dataset.artist || document.body.dataset.artist === '404//SANITY') {
+        target.append(link('Find 404//SANITY on streaming services', 'https://linktr.ee/southkingsrecordsinc', 'text-link'));
+      }
     });
   }
 }
