@@ -1,14 +1,20 @@
 {
+  "artists": {
+    "404//SANITY": {
+      "page": "404-sanity.html",
+      "spotify": "https://open.spotify.com/artist/0gy9NDFCNd6KyFwRPCSm3c",
+      "appleMusic": "https://music.apple.com/us/artist/404-sanity/1872275075",
+      "links": "https://linktr.ee/southkingsrecordsinc"
+    }
+  },
   "releases": [
     {
-      "id": "meet-me-tomorrow",
+      "id": "i-was-here",
       "artist": "404//SANITY",
-      "title": "Meet Me Tomorrow",
+      "title": "I Was Here",
       "type": "Single",
-      "releaseDate": "2026-09-22",
-      "cover": "assets/Meet_Me_Tomorrow.PNG",
-      "featured": true,
-      "description": "A message for anyone fighting a battle they don't think they can win. Meet Me Tomorrow turns the focus outward — a reminder to hold on, keep fighting, and make it through today."
+      "releaseDate": "2026-10-20",
+      "cover": "assets/I-Was-Here.PNG"
     },
     {
       "id": "numb",
@@ -16,17 +22,57 @@
       "title": "Numb",
       "type": "Single",
       "releaseDate": "2026-10-06",
-      "cover": "assets/Numb.PNG",
-      "featured": false
+      "cover": "assets/Numb.PNG"
     },
     {
-      "id": "i-was-here",
+      "id": "meet-me-tomorrow",
       "artist": "404//SANITY",
-      "title": "I Was Here",
+      "title": "Meet Me Tomorrow",
       "type": "Single",
-      "releaseDate": "2026-10-20",
-      "cover": "assets/I-Was-Here.PNG",
-      "featured": false
+      "releaseDate": "2026-09-22",
+      "cover": "assets/Meet_Me_Tomorrow.PNG",
+      "description": "A message for anyone fighting a battle they don't think they can win. Meet Me Tomorrow turns the focus outward — a reminder to hold on, keep fighting, and make it through today."
+    },
+    {
+      "id": "underestimated",
+      "artist": "404//SANITY",
+      "title": "Underestimated",
+      "type": "Single",
+      "releaseDate": "2026-09-08",
+      "cover": "assets/Underestimated.PNG"
+    },
+    {
+      "id": "good-day",
+      "artist": "404//SANITY",
+      "title": "Good Day",
+      "type": "Single",
+      "releaseDate": "2026-08-25",
+      "cover": "assets/Good_Day.PNG"
+    },
+    {
+      "id": "overload",
+      "artist": "404//SANITY",
+      "title": "Overload",
+      "type": "Single",
+      "releaseDate": "2026-08-11",
+      "cover": "assets/Overload.PNG"
+    },
+    {
+      "id": "not-again",
+      "artist": "404//SANITY",
+      "title": "Not Again",
+      "type": "Single",
+      "releaseDate": null,
+      "alreadyReleased": true,
+      "cover": "assets/Not_Again.PNG"
+    },
+    {
+      "id": "voices-in-the-static",
+      "artist": "404//SANITY",
+      "title": "Voices in the Static",
+      "type": "Album",
+      "releaseDate": "2026-05-26",
+      "cover": "assets/Voices.JPG"
     }
   ]
 }
