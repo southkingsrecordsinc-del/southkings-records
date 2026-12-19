@@ -98,7 +98,8 @@ test('artist catalogues render only their own releases, and future RonJon tracks
   const empty=await testPage('RonJon',data);
   assert.equal(empty['#released-release-cards'].closest().hidden,true);
   assert.equal(empty['#upcoming-release-cards'].closest().hidden,true);
-  assert.match(empty['#featured-release'].children[0].textContent,/original catalog/);
+  assert.match(empty['#featured-release'].children[0].textContent,/original RonJon catalog/);
+  assert.equal(empty['#featured-release'].children[1].children[0].href,data.artists.RonJon.spotify);
   const metal=await testPage('404//SANITY',fake);
   assert.equal(titles(metal['#released-release-cards']).length,8);
   const home=await testPage(undefined,fake);
